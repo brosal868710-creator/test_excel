@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Simulator 📱</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', 'Khmer OS Battambang', sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 { color: #1d6f42; margin-bottom: 10px; font-size: 20px; }
+
+        /* Excel Grid Styling */
+        .excel-container {
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .formula-bar {
+            display: flex;
+            align-items: center;
+            padding: 5px;
+            background: #f3f3f3;
+            border-bottom: 1px solid #ccc;
+        }
+        .fx-icon { font-style: italic; color: #888; font-weight: bold; margin-right: 5px; }
+        #inputBox {
+            flex-grow: 1;
+            padding: 5px;
+            border: 1px solid #ddd;
+            font-family: monospace;
+            font-size: 16px;
+        }
+
+        .spreadsheet {
+            display: grid;
+            grid-template-columns: 30px repeat(3, 1fr);
+            border-collapse: collapse;
+        }
+
+        .cell {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .header-cell { background: #e6e6e6; font-weight: bold; color: #555; }
+        .row-num { background: #e6e6e6; font-weight: bold; color: #555; }
+        
+        .active-cell {
+            background-color: #e8f5e9; /* Light green highlight */
+            border: 2px solid #2ecc71 !important;
+            cursor: pointer;
+        }
+
+        /* Keyboard Area */
+        .keyboard-area {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .key-btn {
+            background: white;
+            border: 1px solid #bbb;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 2px 0 #ddd;
+            color: #333;
+        }
+        .key-btn:active { transform: translateY(2px); box-shadow: none; }
+        .key-btn.blue { background: #e3f2fd; color: #0052cc; border-color: #0052cc; }
+        .key-btn.green { background: #28a745; color: white; border-color: #218838; }
+        .key-btn.red { background: #e74c3c; color: white; border-color: #c0392b; }
+
+        .mission-box {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            width: 100%;
+            max-width: 480px;
+            border: 1px solid #ffeeba;
+            text-align: center;
+        }
+        .correct-feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(40, 167, 69, 0.95);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            font-size: 24px;
+            display: none;
+            z-index: 100;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>📊 Excel Simulator 1.0</h1>
+    
+    <div class="mission-box">
+        <span style="font-size:20px;">🎯</span> 
+        <strong id="missionText">Mission 1: រកផលបូក (SUM)</strong>
+        <br><small id="subMission">សូមគណនាផលបូក B2 ដល់ B4 ដាក់ចូល B5</small>
+    </div>
+
+    <div class="excel-container">
+        <!-- Formula Bar -->
+        <div class="formula-bar">
+            <span class="fx-icon">fx</span>
+            <div id="inputBox"></div>
+        </div>
+
+        <!-- Sheet Grid -->
+        <div class="spreadsheet">
+            <!-- Headers -->
+            <div class="cell header-cell"></div>
+            <div class="cell header-cell">A</div>
+            <div class="cell header-cell">B</div>
+            <div class="cell header-cell">C</div>
+
+            <!-- Row 1 -->
+            <div class="cell row-num">1</div>
+            <div class="cell">Item</div>
+            <div class="cell">Qty</div>
+            <div class="cell">Status</div>
+
+            <!-- Row 2 -->
+            <div class="cell row-num">2</div>
+            <div class="cell">Apple</div>
+            <div class="cell">10</div>
+            <div class="cell">OK</div>
+
+            <!-- Row 3 -->
+            <div class="cell row-num">3</div>
+            <div class="cell">Banana</div>
+            <div class="cell">20</div>
+            <div class="cell">OK</div>
+
+            <!-- Row 4 -->
+            <div class="cell row-num">4</div>
+            <div class="cell">Orange</div>
+            <div class="cell">30</div>
+            <div class="cell">NG</div>
+
+            <!-- Row 5 (Result Row) -->
+            <div class="cell row-num">5</div>
+            <div class="cell" style="font-weight:bold; color:blue">Total:</div>
+            <div class="cell active-cell" id="targetCell" onclick="focusInput()">?</div>
+            <div class="cell"></div>
+        </div>
+    </div>
+
+    <!-- Smart Keyboard -->
+    <div class="keyboard-area">
+        <button class="key-btn blue" onclick="typeKey('=SUM(')">=SUM(</button>
+        <button class="key-btn blue" onclick="typeKey('=AVERAGE(')">=AVG(</button>
+        <button class="key-btn blue" onclick="typeKey('=MAX(')">=MAX(</button>
+        <button class="key-btn blue" onclick="typeKey('=MIN(')">=MIN(</button>
+        
+        <button class="key-btn" onclick="typeKey('B2')">B2</button>
+        <button class="key-btn" onclick="typeKey('B4')">B4</button>
+        <button class="key-btn" onclick="typeKey(':')">:</button>
+        <button class="key-btn" onclick="typeKey(',')">,</button>
+        
+        <button class="key-btn" onclick="typeKey(')')">)</button>
+        <button class="key-btn red" onclick="clearInput()">⌫ Clear</button>
+        <button class="key-btn green" style="grid-column: span 2;" onclick="checkAnswer()">✅ ENTER</button>
+    </div>
+
+    <div class="correct-feedback" id="feedback">ត្រឹមត្រូវ! 🎉</div>
+
+    <script>
+        let currentLevel = 1;
+        const inputEl = document.getElementById('inputBox');
+        const cellEl = document.getElementById('targetCell');
+        const missionEl = document.getElementById('missionText');
+        const subMissionEl = document.getElementById('subMission');
+        
+        // Levels Logic
+        const levels = [
+            { id:1, func:"SUM", ans:60, hint:"=SUM(B2:B4)" },
+            { id:2, func:"AVERAGE", ans:20, hint:"=AVERAGE(B2:B4)" },
+            { id:3, func:"MAX", ans:30, hint:"=MAX(B2:B4)" },
+            { id:4, func:"MIN", ans:10, hint:"=MIN(B2:B4)" }
+        ];
+
+        function typeKey(text) {
+            inputEl.innerText += text;
+            cellEl.innerText = inputEl.innerText;
+        }
+
+        function clearInput() {
+            inputEl.innerText = "";
+            cellEl.innerText = "";
+        }
+
+        function checkAnswer() {
+            let formula = inputEl.innerText.toUpperCase().replace(/\s/g, ''); // Remove spaces
+            let levelData = levels[currentLevel - 1];
+            let expectedFormula = levelData.hint.replace(/\s/g, '');
+
+            if (formula === expectedFormula) {
+                // Correct
+                showFeedback();
+                cellEl.innerText = levelData.ans;
+                cellEl.style.backgroundColor = "#c3e6cb"; // Success green
+                
+                setTimeout(() => {
+                    nextLevel();
+                }, 2000);
+            } else {
+                // Wrong
+                cellEl.style.backgroundColor = "#f5c6cb"; // Error red
+                setTimeout(() => {
+                    cellEl.style.backgroundColor = "#e8f5e9";
+                }, 500);
+                alert("មិនត្រឹមត្រូវ! ❌\nសូមសាកល្បង៖ " + levelData.hint);
+            }
+        }
+
+        function showFeedback() {
+            const fb = document.getElementById('feedback');
+            fb.style.display = 'block';
+            setTimeout(() => { fb.style.display = 'none'; }, 1500);
+        }
+
+        function nextLevel() {
+            currentLevel++;
+            if (currentLevel > levels.length) {
+                alert("អបអរសាទរ! អ្នកបញ្ចប់គ្រប់វគ្គហើយ! 🏆");
+                currentLevel = 1; // Restart
+            }
+            loadLevel();
+        }
+
+        function loadLevel() {
+            let levelData = levels[currentLevel - 1];
+            inputEl.innerText = "";
+            cellEl.innerText = "?";
+            cellEl.style.backgroundColor = "#e8f5e9";
+            
+            if (levelData.func === "SUM") {
+                missionEl.innerText = `Mission ${currentLevel}: រកផលបូក (SUM)`;
+                subMissionEl.innerText = "សូមបូកសរុប B2 ដល់ B4";
+            } else if (levelData.func === "AVERAGE") {
+                missionEl.innerText = `Mission ${currentLevel}: រកមធ្យមភាគ (AVERAGE)`;
+                subMissionEl.innerText = "រកតម្លៃមធ្យមនៃ B2 ដល់ B4";
+            } else if (levelData.func === "MAX") {
+                missionEl.innerText = `Mission ${currentLevel}: រកតម្លៃធំជាងគេ (MAX)`;
+                subMissionEl.innerText = "រកលេខធំជាងគេក្នុង B2 ដល់ B4";
+            } else {
+                missionEl.innerText = `Mission ${currentLevel}: រកតម្លៃតូចជាងគេ (MIN)`;
+                subMissionEl.innerText = "រកលេខតូចជាងគេក្នុង B2 ដល់ B4";
+            }
+        }
+        
+        loadLevel();
+    </script>
+
+</body>
+</html>
